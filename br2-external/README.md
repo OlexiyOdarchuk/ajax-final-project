@@ -2,6 +2,23 @@
 
 Image for the Raspberry Pi 5 IO gateway. Buildroot `5b2ac4d9`.
 
+## WiFi
+
+Networks are listed in `wifi.conf` on the boot partition of the card. Edit it on any
+computer, or run on the board:
+
+```sh
+iogw-wifi                    # status and saved networks
+iogw-wifi NAME [PASSWORD]    # save a network and connect
+```
+
+## Local settings
+
+Optional files in `board/iogw/local/` (not in git):
+
+- `wifi.conf`: put on the boot partition instead of the empty template
+- `authorized_keys`: SSH keys for `root`
+
 ## Build
 
 ```sh

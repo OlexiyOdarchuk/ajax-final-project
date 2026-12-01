@@ -14,3 +14,17 @@ fi
 
 # Persistent journal (journalctl -b -1 works after reboot)
 mkdir -p "${TARGET_DIR}/var/log/journal"
+
+# Mount point of the boot partition (wifi.conf lives there)
+mkdir -p "${TARGET_DIR}/boot"
+
+# SSH key comes from local/, which is not in git. The WiFi config in the rootfs
+# is generated on the board from wifi.conf, so none is built in.
+LOCAL_DIR="$(dirname "$0")/local"
+rm -f "${TARGET_DIR}/etc/wpa_supplicant/wpa_supplicant-wlan0.conf" \
+	"${TARGET_DIR}/root/.ssh/authorized_keys"
+
+if [ -f "${LOCAL_DIR}/authorized_keys" ]; then
+	install -d -m 700 "${TARGET_DIR}/root/.ssh"
+	install -m 600 "${LOCAL_DIR}/authorized_keys" "${TARGET_DIR}/root/.ssh/authorized_keys"
+fi

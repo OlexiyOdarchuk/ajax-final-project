@@ -4,8 +4,6 @@
 fp-info-cache
 *-backups/
 
-*.py
-
 *.FCStd1
 *.FCBak
 
@@ -14,3 +12,5 @@ case/rpi-5b_no_graphics.step
 __pycache__/
 
 expansion_board/production/
+
+br2-external/board/iogw/local/

@@ -1,0 +1,194 @@
+#!/bin/sh
+# Show or change the WiFi network. Settings live in wifi.conf on the boot partition.
+set -eu
+
+IFACE=wlan0
+BOOT_CONF=${IOGW_BOOT_CONF:-/boot/wifi.conf}
+WPA_CONF=${IOGW_WPA_CONF:-/etc/wpa_supplicant/wpa_supplicant-${IFACE}.conf}
+TIMEOUT=${IOGW_TIMEOUT:-30}
+
+die() {
+	echo "iogw-wifi: $*" >&2
+	exit 1
+}
+
+usage() {
+	echo "Usage:"
+	echo "  iogw-wifi                    show status and saved networks"
+	echo "  iogw-wifi NAME [PASSWORD]    save a network and connect to it"
+}
+
+# The file may be edited on any computer: drop the BOM and CR characters.
+read_conf() {
+	tr -d '\r' < "$1" | sed "1s/^$(printf '\357\273\277')//"
+}
+
+# Build the wpa_supplicant config from wifi.conf. Keeps the previous one if
+# wifi.conf cannot be read.
+load() {
+	mkdir -p "$(dirname "$WPA_CONF")"
+	if [ ! -r "$BOOT_CONF" ] && [ -f "$WPA_CONF" ]; then
+		echo "iogw-wifi: cannot read $BOOT_CONF, keeping the previous settings" >&2
+		return 0
+	fi
+	body=""
+	[ -r "$BOOT_CONF" ] && body=$(read_conf "$BOOT_CONF")
+	tmp=$(mktemp "$WPA_CONF.XXXXXX")
+	{
+		printf '%s\n' "$body" | grep -q '^[[:space:]]*ctrl_interface=' ||
+			echo 'ctrl_interface=/var/run/wpa_supplicant'
+		printf '%s\n' "$body" | grep -q '^[[:space:]]*country=' ||
+			echo 'country=UA'
+		printf '%s\n' "$body"
+	} > "$tmp"
+	mv "$tmp" "$WPA_CONF"
+}
+
+saved_networks() {
+	[ -r "$BOOT_CONF" ] || return 0
+	read_conf "$BOOT_CONF" | sed -n 's/^[[:space:]]*ssid="\(.*\)"[[:space:]]*$/\1/p'
+}
+
+wpa_field() {
+	wpa_cli -i "$IFACE" status 2>/dev/null | sed -n "s/^$1=//p"
+}
+
+ip_address() {
+	ip -4 -o addr show dev "$IFACE" 2>/dev/null | awk '{ sub(/\/.*/, "", $4); print $4; exit }'
+}
+
+show_status() {
+	if [ "$(wpa_field wpa_state)" = COMPLETED ]; then
+		# wpa_cli escapes non-ASCII names as \xNN
+		printf 'Connected to: %b\n' "$(wpa_field ssid)"
+		echo "IP address:   $(ip_address)"
+	else
+		echo "Not connected."
+	fi
+	echo "Saved networks:"
+	saved_networks | sed 's/^/  /'
+}
+
+# Print wifi.conf without the network called $1 and without the template entry.
+without_network() {
+	read_conf "$BOOT_CONF" | WANT="ssid=\"$1\"" awk '
+		/^[ \t]*network=\{/ { open = 1; block = $0; drop = 0; next }
+		open {
+			block = block "\n" $0
+			line = $0
+			gsub(/^[ \t]+|[ \t]+$/, "", line)
+			if (line == ENVIRON["WANT"] || line == "ssid=\"WIFI_NAME\"")
+				drop = 1
+			if (line == "}") {
+				if (!drop)
+					print block
+				open = 0
+			}
+			next
+		}
+		{ print }
+		END { if (open) print block }
+	'
+}
+
+# The new network gets the highest priority; the others stay as fallbacks.
+write_boot_conf() {
+	name=$1
+	password=$2
+	others=""
+	[ -f "$BOOT_CONF" ] && others=$(without_network "$name")
+	last=$(printf '%s\n' "$others" |
+		sed -n 's/^[[:space:]]*priority=\([0-9][0-9]*\).*/\1/p' | sort -n | tail -n 1)
+	{
+		[ -n "$others" ] && printf '%s\n' "$others"
+		printf 'network={\n\tssid="%s"\n\tpsk="%s"\n\tpriority=%d\n}\n' \
+			"$name" "$password" "$((${last:-0} + 1))"
+	} > "$BOOT_CONF.new"
+	mv "$BOOT_CONF.new" "$BOOT_CONF"
+}
+
+check_value() {
+	case $2 in
+	*'
+'*) die "$1 must be a single line" ;;
+	esac
+}
+
+connect() {
+	name=$1
+	if [ $# -ge 2 ]; then
+		password=$2
+	else
+		[ -t 0 ] || die "no password given"
+		printf 'Password: '
+		stty -echo
+		trap 'stty echo' EXIT
+		IFS= read -r password
+		stty echo
+		trap - EXIT
+		echo
+	fi
+
+	check_value NAME "$name"
+	check_value PASSWORD "$password"
+	size=$(printf '%s' "$name" | wc -c)
+	[ "$size" -ge 1 ] && [ "$size" -le 32 ] || die "NAME must be 1 to 32 bytes long"
+	size=$(printf '%s' "$password" | wc -c)
+	[ "$size" -ge 8 ] && [ "$size" -le 63 ] || die "PASSWORD must be 8 to 63 characters long"
+
+	# Finish even if the SSH session drops while the network changes.
+	trap '' HUP PIPE
+
+	systemctl start boot.mount || die "cannot mount the boot partition"
+	mount -o remount,rw /boot || die "cannot make the boot partition writable"
+	trap 'sync; mount -o remount,ro /boot' EXIT
+	write_boot_conf "$name" "$password"
+	sync
+	mount -o remount,ro /boot
+	trap - EXIT
+
+	echo "Saved."
+	echo "Connecting. An SSH session over WiFi may drop now."
+	systemctl restart "wpa_supplicant@$IFACE"
+
+	waited=0
+	while [ "$waited" -lt "$TIMEOUT" ]; do
+		if [ "$(wpa_field wpa_state)" = COMPLETED ] && [ -n "$(ip_address)" ]; then
+			current=$(printf '%b' "$(wpa_field ssid)")
+			if [ "$current" = "$name" ]; then
+				echo "Connected to $name, IP address $(ip_address)"
+				return 0
+			fi
+		fi
+		sleep 1
+		waited=$((waited + 1))
+	done
+
+	echo "Could not connect to $name. Check the name and the password." >&2
+	echo "The network stays saved; other saved networks are used when in range." >&2
+	return 1
+}
+
+case ${1-} in
+-h | --help) usage; exit 0 ;;
+esac
+
+[ "$(id -u)" -eq 0 ] || die "run as root"
+
+case ${1-} in
+--load)
+	load
+	;;
+"")
+	systemctl start boot.mount || true
+	show_status
+	;;
+-*)
+	usage >&2
+	exit 2
+	;;
+*)
+	[ $# -le 2 ] || die "put names and passwords with spaces in quotes"
+	connect "$@"
+	;;
+esac

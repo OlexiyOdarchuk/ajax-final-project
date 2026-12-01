@@ -1,0 +1,8 @@
+[Unit]
+Description=Boot partition
+
+[Mount]
+What=/dev/mmcblk0p1
+Where=/boot
+Type=vfat
+Options=ro,umask=0077

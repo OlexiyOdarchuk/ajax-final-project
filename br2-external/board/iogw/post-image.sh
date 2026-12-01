@@ -7,6 +7,11 @@ BOARD_NAME="$(basename ${BOARD_DIR})"
 GENIMAGE_CFG="${BOARD_DIR}/genimage-${BOARD_NAME}.cfg"
 GENIMAGE_TMP="${BUILD_DIR}/genimage.tmp"
 
+# wifi.conf on the boot partition: the local one if present, else the template
+WIFI_CONF="${BOARD_DIR}/local/wifi.conf"
+[ -f "${WIFI_CONF}" ] || WIFI_CONF="${BOARD_DIR}/wifi.conf"
+install -m 644 "${WIFI_CONF}" "${BINARIES_DIR}/rpi-firmware/wifi.conf"
+
 # generate genimage from template if a board specific variant doesn't exists
 if [ ! -e "${GENIMAGE_CFG}" ]; then
 	GENIMAGE_CFG="${BINARIES_DIR}/genimage.cfg"
