@@ -2,8 +2,8 @@
 #ifndef IOGW_GATEWAY_H
 #define IOGW_GATEWAY_H
 
-#include "hw.h"
-#include "window.h"
+#include "hw/hw.h"
+#include "core/window.h"
 
 #include <time.h>
 

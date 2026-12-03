@@ -2,7 +2,7 @@
  * Simulated board for running on a PC (--fake). The file named by IOGW_FAKE_CTL
  * can hold: fail:sht31 fail:adc fail:distance range:far press:1 press:2
  */
-#include "hw.h"
+#include "hw/hw.h"
 
 #include <stdio.h>
 #include <stdlib.h>

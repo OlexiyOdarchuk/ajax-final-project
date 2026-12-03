@@ -1,5 +1,6 @@
 /* SHT31 temperature and humidity sensor over i2c-dev. */
-#include "drivers.h"
+#include "drivers/sht31.h"
+#include "platform/timing.h"
 
 #include <fcntl.h>
 #include <linux/i2c-dev.h>

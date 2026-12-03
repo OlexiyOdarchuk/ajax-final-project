@@ -18,18 +18,21 @@
 
 Зв'язок між ними лише через `/run/iogw/iogw.sock` (`0660`, група `iogw`).
 
-## Файли демона (`code/gateway-daemon/src`)
+## Файли демона (`code/gateway-daemon`)
 
 | Файл | Відповідає за |
 |---|---|
 | `main.c` | аргументи, сигнали, таймери, цикл `poll()` |
-| `gateway.c` | стан, цикл опитування, усереднення, несправності |
-| `snapshot.c` | знімок у JSON |
-| `server.c` | протокол Unix-сокета |
-| `notify.c` | повідомлення systemd (`READY`, `WATCHDOG`) |
-| `sht31.c`, `mcp3008.c`, `hcsr04.c`, `gpio.c` | по файлу на пристрій |
-| `hw.h`, `hw_real.c`, `hw_fake.c` | інтерфейс плати: справжньої та фейкової (`--fake`) |
-| `window.h` | середнє й медіана |
+| `core/gateway.c` | стан, цикл опитування, усереднення, несправності |
+| `ipc/snapshot.c` | знімок у JSON |
+| `ipc/server.c` | протокол Unix-сокета |
+| `platform/notify.c` | повідомлення systemd (`READY`, `WATCHDOG`) |
+| `drivers/sht31.c`, `mcp3008.c`, `hcsr04.c`, `gpio.c` | по файлу на пристрій |
+| `hw/hw.h`, `hw_real.c`, `hw_fake.c` | інтерфейс плати: справжньої та фейкової (`--fake`) |
+| `core/window.h` | середнє й медіана |
+| `platform/timing.h` | монотонний час і короткі паузи |
+
+Реалізація лежить у `src/`, заголовки в `include/`, з однаковими підтеками за модулями.
 
 ## Залізо
 

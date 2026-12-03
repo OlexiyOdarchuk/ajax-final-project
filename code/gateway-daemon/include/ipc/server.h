@@ -2,7 +2,7 @@
 #ifndef IOGW_SERVER_H
 #define IOGW_SERVER_H
 
-#include "gateway.h"
+#include "core/gateway.h"
 
 /* listening socket, or -1 */
 int server_listen(const char *path);

@@ -1,5 +1,7 @@
 /* HC-SR04: a 10 us pulse on TRIG, the width of the ECHO pulse is the distance. */
-#include "drivers.h"
+#include "drivers/gpio.h"
+#include "drivers/hcsr04.h"
+#include "platform/timing.h"
 
 #define PIN_TRIG 23
 #define PIN_ECHO 24
@@ -17,14 +19,6 @@ int hcsr04_init(void)
 	echo = gpio_request(&echo_pin, 1, gpio_input_edges());
 	events = gpiod_edge_event_buffer_new(16);
 	return trig && echo && events ? 0 : -1;
-}
-
-static long long now_ns(void)
-{
-	struct timespec ts;
-
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return ts.tv_sec * 1000000000LL + ts.tv_nsec;
 }
 
 int hcsr04_read(double *cm)

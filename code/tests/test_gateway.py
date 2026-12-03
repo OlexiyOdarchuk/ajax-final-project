@@ -47,8 +47,10 @@ def control(words=""):
 class Gateway(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        sources = sorted(str(p) for p in (CODE / "gateway-daemon" / "src").glob("*.c"))
+        daemon = CODE / "gateway-daemon"
+        sources = sorted(str(p) for p in (daemon / "src").rglob("*.c"))
         subprocess.run(["gcc", "-std=gnu23", "-Wall", "-Wextra", "-Werror", "-O2",
+                        "-I", str(daemon / "include"),
                         *sources, "-o", str(BINARY), "-lgpiod"], check=True)
         CONTROL.write_text("")
         cls.daemon = subprocess.Popen(

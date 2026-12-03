@@ -1,5 +1,9 @@
 /* The real board: the drivers put together. */
-#include "drivers.h"
+#include "drivers/gpio.h"
+#include "drivers/hcsr04.h"
+#include "drivers/mcp3008.h"
+#include "drivers/sht31.h"
+#include "hw/hw.h"
 
 const struct hw *hw_real(void)
 {

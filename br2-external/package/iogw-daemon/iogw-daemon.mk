@@ -12,7 +12,7 @@ IOGW_DAEMON_OVERRIDE_SRCDIR_RSYNC_EXCLUSIONS = \
 	--exclude build --exclude .xmake --exclude .cache
 
 define IOGW_DAEMON_BUILD_CMDS
-	$(TARGET_CC) $(TARGET_CFLAGS) -std=gnu23 -Wall -Wextra $(@D)/src/*.c \
+	$(TARGET_CC) $(TARGET_CFLAGS) -std=gnu23 -Wall -Wextra -I$(@D)/include $(@D)/src/*.c $(@D)/src/*/*.c \
 		-o $(@D)/iogwd $(TARGET_LDFLAGS) -lgpiod
 endef
 

@@ -1,5 +1,5 @@
 /* The GPIO chip (libgpiod v2), the three LEDs and the two buttons. */
-#include "drivers.h"
+#include "drivers/gpio.h"
 
 #include <stdio.h>
 #include <string.h>

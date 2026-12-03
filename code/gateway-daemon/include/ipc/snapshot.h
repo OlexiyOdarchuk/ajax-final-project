@@ -2,7 +2,7 @@
 #ifndef IOGW_SNAPSHOT_H
 #define IOGW_SNAPSHOT_H
 
-#include "gateway.h"
+#include "core/gateway.h"
 
 #include <stddef.h>
 

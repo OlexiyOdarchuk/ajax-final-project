@@ -1,7 +1,8 @@
 #define _GNU_SOURCE /* accept4 */
 
-#include "server.h"
-#include "snapshot.h"
+#include "ipc/server.h"
+#include "ipc/snapshot.h"
+#include "platform/timing.h"
 
 #include <errno.h>
 #include <poll.h>
@@ -36,14 +37,6 @@ int server_listen(const char *path)
 		return -1;
 	}
 	return fd;
-}
-
-static long long now_ms(void)
-{
-	struct timespec ts;
-
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
 }
 
 /* one request line; the whole line has to arrive before the deadline */

@@ -4,8 +4,8 @@ target("gateway-daemon")
     set_kind("binary")
     set_languages("gnu23")
     set_warnings("all", "extra")
-    add_includedirs("src")
-    add_files("src/*.c")
+    add_includedirs("include")
+    add_files("src/**.c")
     add_links("gpiod")
 
 --

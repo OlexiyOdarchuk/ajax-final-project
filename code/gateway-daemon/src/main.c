@@ -2,9 +2,9 @@
  * iogwd: samples the board once per period, filters the readings and serves
  * them over a Unix socket. One thread, one poll() loop.
  */
-#include "gateway.h"
-#include "notify.h"
-#include "server.h"
+#include "core/gateway.h"
+#include "ipc/server.h"
+#include "platform/notify.h"
 
 #include <errno.h>
 #include <poll.h>

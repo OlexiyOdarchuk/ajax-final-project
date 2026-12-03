@@ -1,5 +1,5 @@
 /* MCP3008 10-bit ADC over spidev. */
-#include "drivers.h"
+#include "drivers/mcp3008.h"
 
 #include <fcntl.h>
 #include <linux/spi/spidev.h>
