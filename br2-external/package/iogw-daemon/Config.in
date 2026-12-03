@@ -1,0 +1,7 @@
+config BR2_PACKAGE_IOGW_DAEMON
+	bool "iogw-daemon"
+	select BR2_PACKAGE_LIBGPIOD2
+	help
+	  Sampling daemon of the IO gateway (code/gateway-daemon):
+	  MCP3008, SHT31, HC-SR04, buttons and LEDs, served over a Unix
+	  socket.

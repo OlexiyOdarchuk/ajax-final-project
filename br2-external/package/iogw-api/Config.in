@@ -1,0 +1,9 @@
+config BR2_PACKAGE_IOGW_API
+	bool "iogw-api"
+	depends on BR2_PACKAGE_PYTHON3
+	select BR2_PACKAGE_PYTHON_FLASK
+	help
+	  REST API of the IO gateway (code/gateway-api).
+
+comment "iogw-api needs python3"
+	depends on !BR2_PACKAGE_PYTHON3

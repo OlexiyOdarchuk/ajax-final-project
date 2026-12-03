@@ -1,6 +1,5 @@
 enable wpa_supplicant@.service wlan0
 disable wpa_supplicant.service
 
-# No binaries yet: change to "enable" once the daemon and the API are packaged
-disable iogw-daemon.service
-disable iogw-api.service
+enable iogw-daemon.service
+enable iogw-api.service

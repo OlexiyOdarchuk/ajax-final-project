@@ -1,1 +1,3 @@
 source "$BR2_EXTERNAL_IOGW_PATH/package/iogw-dtoverlay/Config.in"
+source "$BR2_EXTERNAL_IOGW_PATH/package/iogw-daemon/Config.in"
+source "$BR2_EXTERNAL_IOGW_PATH/package/iogw-api/Config.in"
