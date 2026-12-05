@@ -21,7 +21,6 @@
 | `dts` | device tree overlay |
 | `expansion_board` | плата розширення (KiCad) |
 | `case` | корпус (FreeCAD, STL) |
-| `plans` | опис задуму |
 
 ## API
 
