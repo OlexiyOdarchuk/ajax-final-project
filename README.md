@@ -32,8 +32,8 @@ curl -X PUT -H 'Content-Type: application/json' -d '{"on": true}' http://iogw.lo
 
 ## Тести
 
-Потрібні `gcc`, libgpiod 2 і Flask.
+Потрібні `gcc`, libgpiod 2 і [uv](https://docs.astral.sh/uv/): Python-залежності він ставить сам.
 
 ```sh
-python3 code/tests/test_gateway.py
+uv run --project code/gateway-api code/tests/test_gateway.py
 ```
