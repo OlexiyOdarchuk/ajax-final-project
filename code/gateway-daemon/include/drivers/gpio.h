@@ -2,14 +2,14 @@
 #ifndef IOGW_DRIVERS_GPIO_H
 #define IOGW_DRIVERS_GPIO_H
 
-#include "hw/hw.h"
-
 #include <gpiod.h>
 #include <stddef.h>
 
+#include "hw/hw.h"
+
 int gpio_init(void);
 struct gpiod_line_request *gpio_request(const unsigned *pins, size_t count,
-					struct gpiod_line_settings *settings);
+                                        struct gpiod_line_settings *settings);
 struct gpiod_line_settings *gpio_output(void);
 struct gpiod_line_settings *gpio_input_edges(void);
 void gpio_led(enum led led, bool on);

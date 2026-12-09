@@ -6,22 +6,22 @@
 
 static inline long long now_ns(void)
 {
-	struct timespec ts;
+    struct timespec ts;
 
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return ts.tv_sec * 1000000000LL + ts.tv_nsec;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1'000'000'000LL + ts.tv_nsec;
 }
 
 static inline long long now_ms(void)
 {
-	return now_ns() / 1000000;
+    return now_ns() / 1'000'000;
 }
 
 static inline void sleep_us(long us)
 {
-	struct timespec ts = { .tv_sec = us / 1000000, .tv_nsec = (us % 1000000) * 1000 };
+    struct timespec ts = {.tv_sec = us / 1'000'000, .tv_nsec = (us % 1'000'000) * 1000};
 
-	nanosleep(&ts, NULL);
+    nanosleep(&ts, NULL);
 }
 
 #endif
