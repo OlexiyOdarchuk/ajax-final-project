@@ -8,6 +8,7 @@ dependencies = ["iogw-api"]
 iogw-api = { path = "../gateway-api", package = false }
 
 [tool.pyright]
+pythonVersion = "3.14"
 venvPath = "."
 venv = ".venv"
 extraPaths = ["../gateway-api"]
