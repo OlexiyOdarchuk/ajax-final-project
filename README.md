@@ -34,5 +34,5 @@ curl -X PUT -H 'Content-Type: application/json' -d '{"on": true}' http://iogw.lo
 Потрібні `gcc`, libgpiod 2 і [uv](https://docs.astral.sh/uv/): Python-залежності він ставить сам.
 
 ```sh
-uv run --project code/gateway-api code/tests/test_gateway.py
+uv run --directory code/tests test_gateway.py
 ```

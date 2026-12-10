@@ -1,0 +1,14 @@
+[project]
+name = "iogw-tests"
+version = "1.0"
+requires-python = ">=3.14"
+dependencies = ["iogw-api"]
+
+[tool.uv.sources]
+iogw-api = { path = "../gateway-api", package = false }
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["../gateway-api"]
+reportUnusedCallResult = false

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build iogwd on this PC, run it with the simulated board and test it and the API."""
 
 import json
@@ -11,7 +10,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from typing import ClassVar, cast
+from typing import ClassVar, cast, override
 
 CODE = Path(__file__).resolve().parent.parent
 TMP = Path(tempfile.mkdtemp(prefix="iogw-test-"))
@@ -22,7 +21,7 @@ PERIOD = 0.05
 
 os.environ["IOGW_SOCKET"] = SOCKET
 sys.path.insert(0, str(CODE / "gateway-api"))
-import iogw_api  # noqa: E402
+import iogw_api
 
 
 def talk(payload: bytes) -> object:
@@ -33,7 +32,7 @@ def talk(payload: bytes) -> object:
         reply = b""
         while chunk := s.recv(4096):
             reply += chunk
-    return json.loads(reply)
+    return cast(object, json.loads(reply))
 
 
 def get() -> iogw_api.Snapshot:
@@ -53,27 +52,52 @@ class Gateway(unittest.TestCase):
     daemon: ClassVar[subprocess.Popen[bytes]]
 
     @classmethod
+    @override
     def setUpClass(cls) -> None:
         daemon = CODE / "gateway-daemon"
         sources = sorted(str(p) for p in (daemon / "src").rglob("*.c"))
-        subprocess.run(["gcc", "-std=gnu23", "-Wall", "-Wextra", "-Werror", "-O2",
-                        "-I", str(daemon / "include"),
-                        *sources, "-o", str(BINARY), "-lgpiod"], check=True)
+        subprocess.run(
+            [
+                "gcc",
+                "-std=gnu23",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-O2",
+                "-I",
+                str(daemon / "include"),
+                *sources,
+                "-o",
+                str(BINARY),
+                "-lgpiod",
+            ],
+            check=True,
+        )
         CONTROL.write_text("")
         cls.daemon = subprocess.Popen(
-            [str(BINARY), "--fake", "--socket", SOCKET, "--period-ms", str(int(PERIOD * 1000))],
-            env={**os.environ, "IOGW_FAKE_CTL": str(CONTROL)})
+            [
+                str(BINARY),
+                "--fake",
+                "--socket",
+                SOCKET,
+                "--period-ms",
+                str(int(PERIOD * 1000)),
+            ],
+            env={**os.environ, "IOGW_FAKE_CTL": str(CONTROL)},
+        )
         for _ in range(100):
             if os.path.exists(SOCKET):
                 break
             time.sleep(0.02)
 
     @classmethod
+    @override
     def tearDownClass(cls) -> None:
         if cls.daemon.poll() is None:
             cls.daemon.kill()
             cls.daemon.wait()
 
+    @override
     def setUp(self) -> None:
         control("")
 
@@ -154,7 +178,9 @@ class Gateway(unittest.TestCase):
         on = api.put("/api/v1/outputs/yellow", json={"on": True})
         self.assertTrue(cast(iogw_api.Snapshot, on.get_json())["leds"]["output"])
         for bad in ({"on": 1}, {}, [True]):
-            self.assertEqual(api.put("/api/v1/outputs/yellow", json=bad).status_code, 400)
+            self.assertEqual(
+                api.put("/api/v1/outputs/yellow", json=bad).status_code, 400
+            )
         self.assertEqual(api.put("/api/v1/outputs/yellow", data="x").status_code, 400)
 
     def test_10_stop_and_503(self) -> None:
